@@ -1,0 +1,197 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Positive-Characteristic Counterexamples to Eventual Linearity of Projective Dimension for Symmetric Ideal Chains (arXiv:1809.06877)"
+  description: >-
+    Unconditional, universe-polymorphic Lean 4 disproof of Conjecture 1.3 of
+    Dinh Van Le, Uwe Nagel, Hop D. Nguyen, and Tim Roemer (Mathematische
+    Nachrichten 293 (2020), no. 2, 346-362; arXiv:1809.06877) and Conjecture
+    1.1(i) of Dinh Van Le and Hop D. Nguyen (Michigan Mathematical Journal 76
+    (2026), no. 1, 25-46; arXiv:2206.15141), with companion AMS LaTeX paper in
+    paper/arxiv_1809_06877.tex. Constructs an explicit homogeneous quadratic
+    binomial ideal chain (I_n)_{n >= 1} in R_{c, n} = K[x_{k, j}] (0 <= k < c,
+    0 <= j < n) that is Sym-invariant and Inc^i-invariant for every i >= 0,
+    stabilizes at index 3 under Sym and Inc (and at index i + 3 under Inc^i),
+    is proper for every n, and satisfies pd_{R_{c, n}}(R_{c, n} / I_n) = 2n if
+    p | (n - 1) and 2n - 1 otherwise over every field K of every prime
+    characteristic p >= 2 and every c >= 2, exhibiting strictly periodic
+    quasi-linear oscillation of period p and refuting eventual linearity.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.AC", "math.CO"]
+  msc2020: ["13D05", "13A50", "13P10", "18G15"]
+
+sources:
+  - title: "Positive-Characteristic Counterexamples to Eventual Linearity of Projective Dimension for Symmetric Ideal Chains"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_1809_06877.tex"
+    relationship: "other"
+    note: "Original complete positive-characteristic disproof of Conjecture 1.3 of Le-Nagel-Nguyen-Roemer (2020) and Conjecture 1.1(i) of Le-Nguyen (2026) over every field of every prime characteristic p >= 2, every c >= 2, and every i >= 0 via the Sym-invariant homogeneous quadratic binomial ideal chain counterexampleChain, formalized across arbitrary universes in Lean 4 with companion AMS LaTeX paper (paper/arxiv_1809_06877.tex, paper/arxiv_1809_06877.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Codimension and projective dimension up to symmetry"
+    authors:
+      - "Dinh Van Le"
+      - "Uwe Nagel"
+      - "Hop D. Nguyen"
+      - "Tim Roemer"
+    id: "https://arxiv.org/abs/1809.06877"
+    type: "paper"
+    location: "Mathematische Nachrichten 293 (2020), no. 2, 346-362 (doi:10.1002/mana.201800413; arXiv:1809.06877)"
+    relationship: "background"
+    note: "Formulates Conjecture 1.3 predicting that for every field K, every c >= 1, every i >= 0, and every Sym- or Inc^i-invariant chain (I_n)_{n >= 1} of proper ideals in R_{c, n}, the projective dimension pd_{R_{c, n}}(R_{c, n} / I_n) is eventually a linear function a * n + b."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "On regularity and projective dimension of invariant chains of monomial ideals"
+    authors:
+      - "Dinh Van Le"
+      - "Hop D. Nguyen"
+    id: "https://arxiv.org/abs/2206.15141"
+    type: "paper"
+    location: "Michigan Mathematical Journal 76 (2026), no. 1, 25-46 (doi:10.1307/mmj/20226329; arXiv:2206.15141)"
+    relationship: "background"
+    note: "Restates eventual linearity of projective dimension for Inc-invariant chains of proper homogeneous ideals over any field as Conjecture 1.1(i), and establishes positive cases for monomial ideal chains."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Castelnuovo-Mumford regularity up to symmetry"
+    authors:
+      - "Dinh Van Le"
+      - "Uwe Nagel"
+      - "Hop D. Nguyen"
+      - "Tim Roemer"
+    type: "paper"
+    location: "International Mathematics Research Notices IMRN 2021 (2021), no. 14, 11010-11049 (doi:10.1093/imrn/rnz382)"
+    relationship: "background"
+    note: "Studies asymptotic homological invariants and Castelnuovo-Mumford regularity of Inc^i-invariant ideal chains in R_{c, n}."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Equivariant Hilbert series in non-Noetherian polynomial rings"
+    authors:
+      - "Uwe Nagel"
+      - "Tim Roemer"
+    type: "paper"
+    location: "Journal of Algebra 486 (2017), 204-245 (doi:10.1016/j.jalgebra.2017.05.011)"
+    relationship: "background"
+    note: "Establishes equivariant Noetherianity (stabilization) and rationality of equivariant Hilbert series for Inc-invariant ideal chains in R_{c, n}."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Betti tables of monomial ideals fixed by permutations of the variables"
+    authors:
+      - "Satoshi Murai"
+    type: "paper"
+    location: "Transactions of the American Mathematical Society 373 (2020), no. 10, 7087-7107 (doi:10.1090/tran/8159)"
+    relationship: "background"
+    note: "Proves eventual linearity of projective dimension for Sym-invariant monomial ideal chains when c = 1 in arbitrary characteristic, contrasting with our c >= 2 homogeneous binomial counterexample."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+environment:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  dependencies:
+    - name: "mathlib"
+      url: "https://github.com/leanprover-community/mathlib4"
+      revision: "v4.35.0-rc2"
+
+entry_points:
+  - module: "Challenge"
+    role: "statement"
+    note: "Concise, human-auditable statement module (140 lines) giving the six tactic-free definitions ChainRing, IsSymInvariant, IsIncInvariant, StabilizesInc, StabilizesSym, and counterexampleChain and stating all eight exported universe-polymorphic theorems."
+  - module: "Solution"
+    role: "main-theorem"
+    note: "Entry point re-exporting Arxiv180906877 for mechanical verification against Challenge by lake comparator."
+  - module: "Arxiv180906877"
+    role: "main-theorem"
+    note: "Complete self-contained universe-polymorphic formalization (2,155 lines) over thirteen Mathlib imports establishing the invariance, stabilization, properness, and exact period-p projective dimension of counterexampleChain and disproving Conjecture 1.3 of arXiv:1809.06877."
+
+assumptions:
+  sorry_count: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing equivariant binomial counterexample construction, self-contained Ext and projective-dimension formalization in Lean 4, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 90 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from Conjecture 1.3 of Le, Nagel, Nguyen, and Roemer (Math. Nachr. 293 (2020), 346-362; arXiv:1809.06877) and Conjecture 1.1(i) of Le and Nguyen (Michigan Math. J. 76 (2026), 25-46; arXiv:2206.15141); formalized directly over thirteen Mathlib imports without sorry, decide, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the Sym-invariant quadratic binomial chain and its modular derangement-matrix projective-dimension jump, wrote Arxiv180906877.lean, and prepared paper/arxiv_1809_06877.tex."
+
+fidelity:
+  divergences: >-
+    None. ChainRing K c n is MvPolynomial (Fin c x Fin n) K; IsIncInvariant i
+    and IsSymInvariant encode invariance under strictly increasing column maps
+    fixing {0, ..., i - 1} and under all injective column maps; StabilizesInc
+    and StabilizesSym verify explicit finite generation up to symmetry (at
+    indices i + 3 and 3); counterexampleChain K c n is generated by homogeneous
+    quadratic binomials and is proper for every n; and projective dimension is
+    Mathlib's exact CategoryTheory.projectiveDimension in ModuleCat. The
+    conjecture in characteristic zero (for all c >= 1) and in positive
+    characteristic for c = 1 remains open and is explicitly noted in Section 4.1
+    of paper/arxiv_1809_06877.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all eight exported universe-polymorphic theorems (zero sorry, zero decide or native_decide, zero maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent exact Koszul-homology Betti-table and derangement-matrix verification in finite and zero characteristics, and programmatic declaration-level alignment and citation verification against paper/arxiv_1809_06877.tex."
+
+alignment:
+  namespace: "Arxiv180906877"
+  statements:
+    - source: "Corollary 1.5 (paper/arxiv_1809_06877.tex); disproof of Conjecture 1.3 of Le-Nagel-Nguyen-Roemer (2020) and Conjecture 1.1(i) of Le-Nguyen (2026)"
+      lean: "Arxiv180906877.not_arxiv_1809_06877"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Universe-polymorphic negation of eventual linearity of projective dimension for Inc^i-invariant chains of proper ideals in ChainRing K c n."
+    - source: "Theorem 1.4 (paper/arxiv_1809_06877.tex); exact period-p projective dimension formula"
+      lean: "Arxiv180906877.projectiveDimension_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves pd_{R_{c, n}}(R_{c, n} / I_n) = 2n if p | (n - 1) and 2n - 1 otherwise for every prime p, every field K of characteristic p, every c >= 2, and every n >= 1."
+    - source: "Corollary 1.5 (paper/arxiv_1809_06877.tex); failure of eventual linearity in every prime characteristic p and every c >= 2"
+      lean: "Arxiv180906877.not_eventuallyLinear_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves that n |-> pd_{R_{c, n}}(R_{c, n} / I_n) is never eventually linear a * n + b over any field K of prime characteristic p for any c >= 2."
+    - source: "Proposition 1.3(1) (paper/arxiv_1809_06877.tex); Sym- and Inc^i-invariance"
+      lean: "Arxiv180906877.isSymInvariant_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves Sym-invariance of counterexampleChain K c (with Inc^i-invariance exported as isIncInvariant_counterexampleChain)."
+    - source: "Proposition 1.3(1) (paper/arxiv_1809_06877.tex); Inc^i-invariance for every i >= 0"
+      lean: "Arxiv180906877.isIncInvariant_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves Inc^i-invariance of counterexampleChain K c for every field K, every c, and every shift parameter i."
+    - source: "Proposition 1.3(2) (paper/arxiv_1809_06877.tex); Inc^i-stabilization at index i + 3"
+      lean: "Arxiv180906877.stabilizesInc_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves that counterexampleChain K c stabilizes at index i + 3 under Inc^i for every i >= 0."
+    - source: "Proposition 1.3(2) (paper/arxiv_1809_06877.tex); Sym-stabilization at index 3"
+      lean: "Arxiv180906877.stabilizesSym_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves that counterexampleChain K c stabilizes at index 3 under Sym."
+    - source: "Proposition 1.3(3) (paper/arxiv_1809_06877.tex); properness of every I_n"
+      lean: "Arxiv180906877.proper_counterexampleChain"
+      module: "Arxiv180906877"
+      status: "proved"
+      note: "Proves counterexampleChain K c n != top for every field K and all c, n."
+
+acknowledgements: "Built with Lean 4 and Mathlib by the mathlib community. Conjecture formulated by Dinh Van Le, Uwe Nagel, Hop D. Nguyen, and Tim Roemer (Math. Nachr. 293 (2020), 346-362; arXiv:1809.06877) and restated by Dinh Van Le and Hop D. Nguyen (Michigan Math. J. 76 (2026), 25-46; arXiv:2206.15141)."

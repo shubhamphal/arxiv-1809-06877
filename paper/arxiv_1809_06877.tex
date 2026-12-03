@@ -1,0 +1,1005 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\emergencystretch=1.5em
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\pd}{\mathrm{pd}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Inc}{\mathrm{Inc}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Ext}{\mathrm{Ext}}
+\newcommand{\Tor}{\mathrm{Tor}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Spec}{\mathrm{Spec}}
+\newcommand{\codim}{\mathrm{codim}}
+\newcommand{\depth}{\mathrm{depth}}
+\newcommand{\reg}{\mathrm{reg}}
+\newcommand{\ch}{\mathrm{char}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\lu}{\_\allowbreak}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Projective Dimension for Symmetric Ideal Chains]{Positive-Characteristic
+  Counterexamples to Eventual Linearity of Projective Dimension for Symmetric
+  Ideal Chains}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 13D05, 13A50; Secondary 13P10, 18G15}
+\keywords{Projective dimension, equivariant commutative algebra, symmetric
+  ideal chains, increasing monoid, binomial ideals, positive characteristic,
+  quasi-linear growth, Auslander--Buchsbaum formula}
+
+\begin{document}
+
+\begin{abstract}
+Let $c \ge 1$ be an integer, let $K$ be a field, and for each $n \ge 1$ let
+$R_{c, n} = K[x_{k, j} : 0 \le k < c,\ 0 \le j < n]$ be the polynomial ring in
+$c \times n$ indeterminates over $K$. In 2020, Le, Nagel, Nguyen, and R\"omer
+conjectured (Conjecture~1.3 of \emph{Math.\ Nachr.}\ \textbf{293} (2020),
+346--362; restated as Conjecture~1.1(i) by Le and Nguyen in \emph{Michigan
+Math.\ J.}\ \textbf{76} (2026), 25--46) that for every $\Sym$-invariant---or,
+more generally, every $\Inc^i$-invariant---chain $(I_n)_{n \ge 1}$ of proper
+ideals $I_n \subsetneq R_{c, n}$, the projective dimension
+$\pd_{R_{c, n}}(R_{c, n} / I_n)$ is eventually a linear function $a n + b$ with
+integer coefficients $a, b$. We disprove this conjecture over every field $K$
+of every prime characteristic $p \ge 2$, for every number of rows $c \ge 2$ and
+every shift parameter $i \ge 0$. Writing $x_a = x_{0, a}$ and $y_a = x_{1, a}$
+($0 \le a < n$), we introduce the homogeneous quadratic binomial ideal chain
+\[
+  I_n = \bigl\langle x_a x_b \ (0 \le a, b < n),\;
+    y_a x_a \ (0 \le a < n),\;
+    y_b (x_a - x_d) \ (b \ne a,\ b \ne d) \bigr\rangle \subsetneq R_{c, n}.
+\]
+The chain $(I_n)_{n \ge 1}$ is invariant under all injective column maps (hence
+$\Sym$-invariant and $\Inc^i$-invariant for every $i \ge 0$), stabilizes at
+index~$3$ under both $\Sym$ and $\Inc$ (and at index $i + 3$ under $\Inc^i$),
+and has radical $\sqrt{I_n} = \langle x_0, \dots, x_{n - 1} \rangle$ of
+codimension~$n$. When $\ch(K) = p > 0$, we prove that
+$\pd_{R_{c, n}}(R_{c, n} / I_n)$ equals $2 n$ if $p \mid (n - 1)$ and $2 n - 1$
+if $p \nmid (n - 1)$, for every $c \ge 2$ and every $n \ge 1$. Thus
+$n \mapsto \pd_{R_{c, n}}(R_{c, n} / I_n)$ is strictly quasi-linear of minimal
+period~$p$ and is never eventually linear, whereas in characteristic zero the
+same chain has strictly linear projective dimension $2 n - 1$ for all
+$n \ge 2$. The jump at $n \equiv 1 \pmod{p}$ reflects the modular degeneration
+of the derangement matrix $J_n - I_n$, whose determinant $(-1)^{n - 1}(n - 1)$
+vanishes in $K$ precisely when $p \mid (n - 1)$, creating a torsion socle class
+$\sum_{a = 0}^{n - 1} \overline{x}_a$ annihilated by all $2 n$ variables of the
+first two rows. All main theorems are formally verified in Lean~4 with Mathlib
+across arbitrary universes using only standard foundational axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and the conjecture of Le, Nagel, Nguyen, and R\"omer}\label{subsec:bg}
+
+Fix an integer $c \ge 1$ and an arbitrary field $K$. For each integer $n \ge 1$,
+consider the polynomial ring
+\[
+  R_{c, n} = K[x_{k, j} : 0 \le k < c,\ 0 \le j < n]
+\]
+(\leandecl{ChainRing}{1801}) in a $c \times n$ matrix of variables, sitting
+inside the infinite polynomial ring
+$R_{c, \infty} = \bigcup_{n \ge 1} R_{c, n} = K[x_{k, j} : 0 \le k < c,\ j \ge 0]$.
+Let $\Sym$ denote the group of permutations of $\N$ acting on columns by
+$\sigma \cdot x_{k, j} = x_{k, \sigma(j)}$, and for each integer $i \ge 0$ let
+\[
+  \Inc^i = \bigl\{ \pi : \N \to \N \;\big|\; \pi \text{ is strictly increasing
+    and } \pi(j) = j \text{ for all } 0 \le j < i \bigr\}
+\]
+denote the shifted increasing monoid, with $\Inc = \Inc^0$. At the level of
+finite truncations, a sequence of ideals $I = (I_n)_{n \ge 1}$ with
+$I_n \subseteq R_{c, n}$ is an \emph{$\Inc^i$-invariant chain}
+(\leandecl{IsIncInvariant}{1814}) if for all $1 \le m \le n$ and every strictly
+increasing map $f \colon \{0, \dots, m - 1\} \to \{0, \dots, n - 1\}$ fixing
+every $j < \min(m, i)$, the induced $K$-algebra homomorphism
+\[
+  \varphi_f \colon R_{c, m} \longrightarrow R_{c, n},
+  \qquad \varphi_f(x_{k, j}) = x_{k, f(j)},
+\]
+satisfies $\varphi_f(I_m) R_{c, n} \subseteq I_n$. Similarly, $I$ is a
+\emph{$\Sym$-invariant chain} (\leandecl{IsSymInvariant}{1804}) if
+$\varphi_f(I_m) R_{c, n} \subseteq I_n$ holds for all $1 \le m \le n$ and all
+injective maps $f \colon \{0, \dots, m - 1\} \to \{0, \dots, n - 1\}$
+(equivalently, $I$ is $\Inc$-invariant and each $I_n$ is stable under the
+symmetric group $\mathfrak{S}_n$ permuting the $n$ columns). Every
+$\Sym$-invariant chain is $\Inc^i$-invariant for every $i \ge 0$.
+
+By the equivariant Noetherianity theorem originating with Cohen~\cite{Cohen67}
+and developed for multivariate polynomial rings and
+$\mathrm{FI}$/$\mathrm{OI}$-algebras by Hillar and
+Sullivant~\cite{HillarSullivant12} and Nagel and
+R\"omer~\cite{NagelRoemer17,NagelRoemer19}, every $\Sym$-invariant or
+$\Inc^i$-invariant chain $(I_n)_{n \ge 1}$ stabilizes
+(\leandecl{StabilizesSym}{1834}, \leandecl{StabilizesInc}{1824}): there exists
+an integer $r \ge 1$ (its \emph{stability index}) such that for all $n \ge r$,
+the ideal $I_n$ is generated by the images $\varphi_f(I_r)$ as $f$ ranges over
+all admissible embeddings $\{0, \dots, r - 1\} \to \{0, \dots, n - 1\}$.
+Consequently, asymptotic algebraic and homological invariants of
+$R_{c, n} / I_n$ exhibit strong regularity as $n \to \infty$: Nagel and
+R\"omer~\cite{NagelRoemer17} established rationality of equivariant Hilbert
+series and proved that the Krull dimension $\dim(R_{c, n} / I_n)$---and hence
+the codimension $\codim_{R_{c, n}}(I_n) = c n - \dim(R_{c, n} / I_n)$---is
+eventually linear in~$n$, while Le, Nagel, Nguyen, and R\"omer~\cite{LNNR20}
+determined the exact asymptotic slope of $\codim_{R_{c, n}}(I_n)$ and later
+studied eventual linearity of Castelnuovo--Mumford regularity~\cite{LNNR21}.
+
+For projective dimension, Le, Nagel, Nguyen, and R\"omer posed the following
+conjecture over an arbitrary field $K$ \cite[Conjecture~1.3]{LNNR20}, recently
+restated for graded chains over any field by Le and Nguyen
+\cite[Conjecture~1.1(i)]{LeNguyen26}.
+
+\begin{conjecture}[{Le--Nagel--Nguyen--R\"omer \cite[Conjecture~1.3]{LNNR20};
+  Le--Nguyen \cite[Conjecture~1.1(i)]{LeNguyen26}}]\label{conj:lnnr}
+Let $K$ be any field, let $c \ge 1$ and $i \ge 0$ be integers, and let
+$(I_n)_{n \ge 1}$ be a $\Sym$-invariant or $\Inc^i$-invariant chain of proper
+ideals $I_n \subsetneq R_{c, n}$. Then there exist integers $a, b \in \Z$ and
+$N \ge 1$ such that
+\[
+  \pd_{R_{c, n}}(R_{c, n} / I_n) = a n + b \qquad \text{for all } n \ge N.
+\]
+\end{conjecture}
+
+Substantial positive evidence supports Conjecture~\ref{conj:lnnr} across two
+major regimes:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Monomial ideal chains in arbitrary characteristic.} For $c = 1$
+    and $\Sym$-invariant monomial ideal chains over any field $K$, eventual
+    linearity of $\pd_{R_{1, n}}(R_{1, n} / I_n)$ was proved independently by
+    Murai~\cite{Murai20} and Raicu~\cite{Raicu21}. Le and
+    Nguyen~\cite{LeNguyen26} established structural and linearity theorems for
+    $\Inc$-invariant monomial ideal chains, and Ganapathy~\cite{Ganapathy24}
+    extended homological stability for symmetric monomial ideals via
+    derived-category stratifications.
+  \item \emph{$\GL$-equivariant ideals and modules.} When discrete column
+    symmetry $\mathfrak{S}_n$ is strengthened to the full general linear group
+    $\GL_n(K)$, Sam and Snowden~\cite{SamSnowden26} proved eventual linearity
+    of projective dimension for finitely generated modules over degree-one
+    twisted commutative algebras in characteristic zero, and
+    Ganapathy~\cite{Ganapathy25} extended structural resolution and
+    projective-dimension results to $\GL$-algebras in positive characteristic.
+    In~\cite{LNNR20}, Le, Nagel, Nguyen, and R\"omer also proved general linear
+    lower bounds on $\pd_{R_{c, n}}(R_{c, n} / I_n)$ (complementing the upper
+    bound $\pd_{R_{c, n}}(R_{c, n} / I_n) \le c n$ from Hilbert's syzygy
+    theorem) and verified Conjecture~\ref{conj:lnnr} for several non-monomial
+    families.
+\end{enumerate}
+
+\subsection{Main results}\label{subsec:main}
+
+We prove that Conjecture~\ref{conj:lnnr} fails over every field of every prime
+characteristic $p \ge 2$, already for homogeneous quadratic binomial ideals
+with $c = 2$ rows that are invariant under the full symmetric action $\Sym$
+(and hence under $\Inc^i$ for all $i \ge 0$) and stabilize at index~$3$.
+
+\begin{definition}[The quadratic binomial chain]\label{def:chain}
+Let $K$ be a field and let $c \ge 2$ be an integer. For each $n \ge 0$, write
+$x_a = x_{0, a}$ and $y_a = x_{1, a}$ ($0 \le a < n$) for the variables of the
+first two rows of $R_{c, n}$ (leaving the remaining $(c - 2) n$ variables
+$x_{k, a}$ with $2 \le k < c$ unconstrained), and define
+$I_n \subseteq R_{c, n}$ (\leandecl{counterexampleChain}{1845}, internal alias
+\leandecl{binomIdeal}{630}) to be the homogeneous quadratic binomial ideal
+generated by the three families
+\begin{align*}
+  &\textup{(i)}   & x_a x_b          &\qquad (0 \le a, b < n), \\
+  &\textup{(ii)}  & y_a x_a          &\qquad (0 \le a < n), \\
+  &\textup{(iii)} & y_b (x_a - x_d)  &\qquad (0 \le b, a, d < n,\; b \ne a,\; b \ne d).
+\end{align*}
+For $c < 2$, we set $I_n = (0)$ by convention. For $n = 1$, family~(iii) is
+empty and $I_1 = \langle x_0^2, y_0 x_0 \rangle$; for $n = 2$, the constraints
+$b \ne a$ and $b \ne d$ force $a = d$, so
+$I_2 = \langle x_0^2, x_0 x_1, x_1^2, y_0 x_0, y_1 x_1 \rangle$; for $n \ge 3$,
+family~(iii) contributes genuine quadratic binomials.
+\end{definition}
+
+\begin{proposition}[Equivariance, stabilization, and properness]\label{prop:equiv}
+Let $K$ be any field and let $c \ge 2$. The ideal chain $I = (I_n)_{n \ge 0}$
+of Definition~\ref{def:chain} satisfies:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item $I$ is $\Sym$-invariant
+    \textup{(}\leandecl{isSymInvariant\lu{}counterexampleChain}{1855}\textup{)},
+    and hence $\Inc^i$-invariant for every $i \ge 0$
+    \textup{(}\leandecl{isIncInvariant\lu{}counterexampleChain}{1871}\textup{)}.
+  \item $I$ is finitely generated up to symmetry: it stabilizes at index~$3$
+    under both $\Sym$
+    \textup{(}\leandecl{stabilizesSym\lu{}counterexampleChain}{1984}\textup{)}
+    and $\Inc = \Inc^0$, and at index $i + 3$ under $\Inc^i$ for every
+    $i \ge 0$
+    \textup{(}\leandecl{stabilizesInc\lu{}counterexampleChain}{1877}\textup{)}.
+  \item For every $n \ge 1$, $I_n$ is a proper homogeneous quadratic binomial
+    ideal of $R_{c, n}$
+    \textup{(}\leandecl{proper\lu{}counterexampleChain}{1995}\textup{)} with
+    radical $\sqrt{I_n} = \langle x_0, \dots, x_{n - 1} \rangle$, Krull
+    dimension $\dim(R_{c, n} / I_n) = (c - 1) n$, and codimension
+    $\codim_{R_{c, n}}(I_n) = n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{theorem}[Exact quasi-linear projective dimension]\label{thm:pd}
+Let $p$ be a prime number, let $K$ be any field of characteristic~$p$, and let
+$c \ge 2$ be an integer. For every integer $n \ge 1$, the chain
+$(I_n)_{n \ge 1}$ of Definition~\ref{def:chain} satisfies
+\[
+  \pd_{R_{c, n}}(R_{c, n} / I_n) = \begin{cases}
+    2 n,     & \text{if } p \mid (n - 1), \\
+    2 n - 1, & \text{if } p \nmid (n - 1).
+  \end{cases}
+\]
+\end{theorem}
+
+\begin{corollary}[Disproof of Conjecture~\ref{conj:lnnr}]\label{cor:disproof}
+Let $p$ be any prime number, let $K$ be any field of characteristic~$p$, and
+let $c \ge 2$. There do not exist integers $a, b \in \Z$ and $N \ge 1$ such
+that $\pd_{R_{c, n}}(R_{c, n} / I_n) = a n + b$ for all $n \ge N$. In
+particular, Conjecture~\ref{conj:lnnr} is false for both $\Sym$-invariant and
+$\Inc^i$-invariant chains of proper homogeneous ideals, for every $i \ge 0$.
+\end{corollary}
+
+In Lean~4, Theorem~\ref{thm:pd} and Corollary~\ref{cor:disproof} are formalized
+universe-polymorphically inside namespace \texttt{Arxiv180906877} as the three
+theorems \leandecl{projectiveDimension\lu{}counterexampleChain}{2003},
+\leandecl{not\lu{}eventuallyLinear\lu{}counterexampleChain}{2013}, together
+with \leandecl{not\lu{}arxiv\lu{}1809\lu{}06877}{2062}. Setting $K = \F_2$,
+$c = 2$, and $i = 0$ yields the minimal counterexample, where
+$\pd_{R_{2, n}}(R_{2, n} / I_n)$ equals $2 n$ for odd $n$ and $2 n - 1$ for
+even $n$, producing the sequence $2, 3, 6, 7, 10, 11, 14, 15, 18, 19, 22,
+\dots$ for $n \ge 1$. Table~\ref{tab:values} records
+$\pd_{R_{c, n}}(R_{c, n} / I_n)$ for $c \ge 2$ and $1 \le n \le 11$ in
+characteristics $2, 3, 5$, and~$0$.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Exact values of $\pd_{R_{c, n}}(R_{c, n} / I_n)$ ($c \ge 2$) for
+    $1 \le n \le 11$ across characteristics $2, 3, 5$, and~$0$; peaks $2 n$
+    (in bold) occur precisely when $p \mid (n - 1)$ (and only at $n = 1$ when
+    $\ch(K) = 0$).}
+  \label{tab:values}
+  \begin{tabular}{@{}lccccccccccc@{}}
+    \toprule
+    $n$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$ & $11$ \\
+    \midrule
+    $\ch(K) = 2$ & $\mathbf{2}$ & $3$ & $\mathbf{6}$ & $7$ & $\mathbf{10}$ & $11$ & $\mathbf{14}$ & $15$ & $\mathbf{18}$ & $19$ & $\mathbf{22}$ \\
+    $\ch(K) = 3$ & $\mathbf{2}$ & $3$ & $5$ & $\mathbf{8}$ & $9$ & $11$ & $\mathbf{14}$ & $15$ & $17$ & $\mathbf{20}$ & $21$ \\
+    $\ch(K) = 5$ & $\mathbf{2}$ & $3$ & $5$ & $7$ & $9$ & $\mathbf{12}$ & $13$ & $15$ & $17$ & $19$ & $\mathbf{22}$ \\
+    $\ch(K) = 0$ & $\mathbf{2}$ & $3$ & $5$ & $7$ & $9$ & $11$ & $13$ & $15$ & $17$ & $19$ & $21$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Conceptual mechanism and depth interpretation}\label{subsec:mech}
+
+Set $J^{(0)}_n = \langle x_0, \dots, x_{n - 1} \rangle \subseteq R_{c, n}$, so
+that $I_n \subseteq J^{(0)}_n$ fits into the graded short exact sequence
+\[
+  0 \longrightarrow M_n \longrightarrow R_{c, n} / I_n
+    \longrightarrow R_{c, n} / J^{(0)}_n \longrightarrow 0,
+  \qquad M_n = J^{(0)}_n / I_n.
+\]
+Since all products $x_a x_b$ lie in $I_n$, the ideal $J^{(0)}_n$ annihilates
+$M_n$, making $M_n$ a module over $K[y_0, \dots, y_{n - 1}, z]$ (where $z$
+denotes the passive variables $x_{k, j}$ with $2 \le k < c$) generated by
+$\overline{x}_0, \dots, \overline{x}_{n - 1}$.
+
+For each column $b \in \{0, \dots, n - 1\}$, multiplication by $y_b$ kills
+$\overline{x}_b$ and identifies all remaining classes $\overline{x}_a$
+($a \ne b$) with a single element $w_b = y_b \overline{x}_a$. For any two
+distinct columns $b_1 \ne b_2$, the product $y_{b_1} y_{b_2}$ annihilates $M_n$
+(Lemma~\ref{lem:cross}): for $d \notin \{b_1, b_2\}$,
+\[
+  y_{b_1} y_{b_2} x_d
+    = y_{b_2} \cdot y_{b_1}(x_d - x_{b_2}) + y_{b_1} \cdot (y_{b_2} x_{b_2})
+    \in I_n.
+\]
+Along each coordinate subspace $\Spec\, K[y_b, z]$, $M_n$ therefore restricts
+to a rank-one branch
+$P_b = R_{c, n} / \langle x_0, \dots, x_{n - 1}, y_{b'} \ (b' \ne b) \rangle$
+of projective dimension $2 n - 1$, yielding a canonical $R_{c, n}$-linear map
+\[
+  \iota_n \colon M_n \longrightarrow \prod_{b = 0}^{n - 1} P_b,
+  \qquad
+  \iota_n(\overline{x}_a)_b = \begin{cases}
+    0, & \text{if } b = a, \\
+    \overline{1}, & \text{if } b \ne a.
+  \end{cases}
+\]
+In degree $(1, 0)$ (linear in $x$, constant in $y$), $\iota_n$ is represented
+on $(\overline{x}_0, \dots, \overline{x}_{n - 1})$ by the $n \times n$
+derangement matrix $D_n = J_n - I_n$, where $J_n$ is the all-ones matrix. Since
+$D_n$ has eigenvalue $n - 1$ on $K \cdot (1, \dots, 1)$ and eigenvalue $-1$ on
+the trace-zero hyperplane $\{\sum_a \lambda_a = 0\}$, its determinant is
+$\det(D_n) = (-1)^{n - 1} (n - 1)$, giving a sharp dichotomy for $n \ge 2$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Invertible regime} ($n - 1 \ne 0$ in $K$, that is,
+    $p \nmid (n - 1)$, or $\ch(K) = 0$): $D_n$ is invertible with explicit
+    inverse $D_n^{-1} = (n - 1)^{-1} J_n - I_n$, so $\iota_n$ is an isomorphism
+    $M_n \cong \prod_{b = 0}^{n - 1} P_b$, giving $\pd_{R_{c, n}}(M_n) =
+    2 n - 1$ and (as $\pd_{R_{c, n}}(R_{c, n} / J^{(0)}_n) = n < 2 n - 1$)
+    $\pd_{R_{c, n}}(R_{c, n} / I_n) = 2 n - 1$.
+  \item \emph{Modular regime} ($n - 1 = 0$ in $K$, that is, $p \mid (n - 1)$):
+    the symmetric sum $\sigma_n = \sum_{a = 0}^{n - 1} \overline{x}_a \in M_n$
+    satisfies $y_b \sigma_n = 0 + (n - 1) w_b = 0$ for every $b$, spanning an
+    embedded copy of
+    $Q_n = R_{c, n} / \langle x_0, \dots, x_{n - 1}, y_0, \dots, y_{n - 1} \rangle$
+    (of projective dimension $2 n$), while $E_n = \im(\iota_n)$ equals the
+    kernel of the coordinate-sum surjection
+    $\pi_n \colon \prod_{b = 0}^{n - 1} P_b \twoheadrightarrow Q_n$. From the
+    resulting short exact sequences
+    \[
+      0 \to E_n \to \prod_{b = 0}^{n - 1} P_b \xrightarrow{\,\pi_n\,} Q_n \to 0,
+      \qquad
+      0 \to Q_n \xrightarrow{\,j_n\,} M_n \to E_n \to 0,
+    \]
+    dimension shifting yields $\pd_{R_{c, n}}(E_n) \le 2 n - 1$, forcing
+    $\pd_{R_{c, n}}(M_n) = 2 n$ and $\pd_{R_{c, n}}(R_{c, n} / I_n) = 2 n$.
+\end{itemize}
+
+By the graded Auslander--Buchsbaum formula
+$\pd_{R_{c, n}}(R_{c, n} / I_n) + \depth(R_{c, n} / I_n) = c n$,
+Theorem~\ref{thm:pd} is equivalent to the depth oscillation
+$\depth(R_{c, n} / I_n) = (c - 2) n$ when $p \mid (n - 1)$ and $(c - 2) n + 1$
+when $p \nmid (n - 1)$: for $c = 2$, the graded maximal ideal is an embedded
+associated prime of $I_n$ if and only if $p \mid (n - 1)$, whereas for
+$p \nmid (n - 1)$ the linear form $\sum_{b = 0}^{n - 1} y_b$ is a
+non-zerodivisor on $M_n$. Neither the monomial
+theorems~\cite{LeNguyen26,Murai20,Raicu21} nor the $\GL_n$-equivariant
+theorems~\cite{Ganapathy25,SamSnowden26} apply, because the binomials
+$y_b(x_a - x_d)$ rely on modulo-$p$ cancellation of $n - 1$ nonzero terms and
+the column coupling between rows $0$ and~$1$ is preserved by
+$\mathfrak{S}_n \subseteq \GL_n(K)$ but not by $\GL_n(K)$.
+
+Our proof of Theorem~\ref{thm:pd} is completely self-contained and requires
+neither Hilbert's syzygy theorem, nor the Auslander--Buchsbaum formula, nor
+Koszul homology, nor Gr\"obner bases: Section~\ref{sec:varideal} computes
+projective dimensions of variable-ideal quotients directly from $\Ext$ long
+exact sequences, Section~\ref{sec:proof} establishes the decomposition of $M_n$
+and proves Proposition~\ref{prop:equiv}, Theorem~\ref{thm:pd}, and
+Corollary~\ref{cor:disproof}, and Section~\ref{sec:remarks} discusses
+extensions (including induced periodicity of Castelnuovo--Mumford regularity),
+remaining open cases, and the Lean~4 formalization.
+
+\section{Projective Dimension of Variable-Ideal Quotients}\label{sec:varideal}
+
+Throughout this section, let $K$ be a field, let $\mathcal{I}$ be an index set,
+and let $R = K[X_v : v \in \mathcal{I}]$ be the polynomial ring over $K$. For
+any subset $S \subseteq \mathcal{I}$, let $V(S) = \langle X_v : v \in S \rangle
+\subseteq R$ (\leandecl{varIdeal}{174}) be the ideal generated by the variables
+in $S$. For a finitely supported exponent function $m \colon \mathcal{I} \to
+\N$, write $X^m = \prod_{v \in \mathcal{I}} X_v^{m(v)}$ and $[X^m] f \in K$ for
+the coefficient of $X^m$ in $f \in R$. We say that $f \in R$ \emph{avoids} $S$
+(\leandecl{AvoidsVars}{377}) if $m(v) = 0$ for every $m$ with $[X^m] f \ne 0$
+and every $v \in S$.
+
+\begin{lemma}[Monomial characterization and variable division]\label{lem:var}
+Let $S \subseteq \mathcal{I}$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item A polynomial $f \in R$ lies in $V(S)$ if and only if every $m$ with
+    $[X^m] f \ne 0$ satisfies $m(v) \ge 1$ for some $v \in S$
+    \textup{(}\leandecl{mem\lu{}varIdeal\lu{}iff}{180}\textup{)}. In
+    particular, $1 \notin V(S)$
+    \textup{(}\leandecl{one\lu{}not\lu{}mem\lu{}varIdeal}{245}\textup{)}, and
+    if $f$ avoids $S$ and $f \in V(S)$, then $f = 0$
+    \textup{(}\leandecl{eq\lu{}zero\lu{}of\lu{}avoidsVars\lu{}of\lu{}mem}{433}\textup{)}.
+  \item For every $v \in \mathcal{I} \setminus S$ and $f \in R$, $X_v f \in
+    V(S)$ implies $f \in V(S)$
+    \textup{(}\leandecl{mem\lu{}varIdeal\lu{}of\lu{}X\lu{}mul}{230}\textup{)}.
+  \item For every $g \in R$, there exists $t \in R$ avoiding $S$ such that
+    $g - t \in V(S)$
+    \textup{(}\leandecl{exists\lu{}avoidsVars\lu{}mod}{442}\textup{)}.
+  \item For every $v \in \mathcal{I} \setminus S$ and $g \in R$, setting
+    $S' = S \cup \{v\}$, there exist unique $t, u \in R$ such that $t$ avoids
+    $S'$, $u$ avoids $S$, and $g - (t + X_v u) \in V(S)$
+    \textup{(}\leandecl{exists\lu{}avoidsVars\lu{}insert\lu{}mod}{478},
+    \leandecl{eq\lu{}zero\lu{}of\lu{}avoidsVars\lu{}insert\lu{}mem}{530}\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The set $J = \{g \in R : \forall m,\ [X^m] g \ne 0 \implies \exists v \in
+S,\ m(v) \ge 1\}$ is an ideal of $R$ (since $[X^m](p g) = \sum_{m_1 + m_2 = m}
+([X^{m_1}] p)([X^{m_2}] g)$ and $(m_1 + m_2)(v) \ge m_2(v)$) containing $X_v$
+for all $v \in S$, so $V(S) \subseteq J$. Conversely, for $f \in J$, each
+nonzero term $([X^m] f) X^m$ has some $v \in S$ with $m(v) \ge 1$ and factors
+as $([X^m] f) X^{m - e_v} X_v \in V(S)$, where $e_v$ is the unit basis vector
+at~$v$. Since $[X^0] 1 = 1 \ne 0$, $1 \notin V(S)$, and any $f \in V(S)$
+avoiding $S$ has empty support.
+
+(2) If $X_v f \in V(S)$ and $[X^m] f \ne 0$, then $[X^{m + e_v}](X_v f) =
+[X^m] f \ne 0$, so (1) yields $w \in S$ with $(m + e_v)(w) \ge 1$; as
+$v \notin S$, we have $w \ne v$ and $m(w) \ge 1$, whence $f \in V(S)$ by~(1).
+
+(3) The truncation $t = \sum_{m : \forall v \in S,\, m(v) = 0} ([X^m] g) X^m$
+avoids $S$, and every nonzero monomial of $g - t$ has $m(v) \ge 1$ for some
+$v \in S$, so $g - t \in V(S)$ by~(1).
+
+(4) Apply (3) to find $w$ avoiding $S$ with $g - w \in V(S)$, and again to $w$
+and $S'$ to find $t$ avoiding $S'$ with $w - t \in V(S')$. Every
+$m \in \supp(w - t)$ avoids $S$ and lies in $V(S')$, hence has $m(v) \ge 1$, so
+$w - t = X_v u$ where $u = \sum_{m \in \supp(w - t)} ([X^m](w - t)) X^{m - e_v}$
+avoids $S$, giving $g - (t + X_v u) = g - w \in V(S)$. For uniqueness, if $t$
+avoids $S'$, $u$ avoids $S$, and $t + X_v u \in V(S)$, then $X_v u$ avoids $S$
+(\leandecl{avoidsVars\lu{}X\lu{}mul}{408}) as $v \notin S$, so $t + X_v u$
+avoids $S$ (\leandecl{avoidsVars\lu{}add}{385}) and $t + X_v u = 0$ by~(1). Any
+$m \in \supp(t)$ satisfies $m(v) = 0$ and $[X^m](X_v u) = 0$, contradicting
+$[X^m](t + X_v u) = 0$; hence $t = 0$, and then $[X^m] u = [X^{m + e_v}](X_v u)
+= 0$ for all $m$ gives $u = 0$.
+\end{proof}
+
+In the abelian category of $R$-modules, for an $R$-module $M$ and an integer
+$d \ge 0$, one has $\pd_R(M) < d$ if and only if $\Ext^k_R(M, N) = 0$ for all
+$R$-modules $N$ and all $k \ge d$, while $\pd_R(M) \le d$ means $\pd_R(M) <
+d + 1$ (and $\pd_R(M) = d$ when $\pd_R(M) \le d$ and $\pd_R(M) \not< d$,
+\leandecl{projDim\lu{}eq\lu{}nat}{167}). For any short exact sequence
+$0 \to X_1 \to X_2 \to X_3 \to 0$ (\leandecl{mkModuleShortExact}{82}) and any
+$d \ge 0$: (a) $\pd_R(X_1) < d$ and $\pd_R(X_3) < d$ imply $\pd_R(X_2) < d$;
+(b) $\pd_R(X_2) < d$ and $\pd_R(X_3) < d + 1$ imply $\pd_R(X_1) < d$; and
+(c) $\pd_R(X_1) < d$ and $\pd_R(X_2) < d + 1$ imply $\pd_R(X_3) < d$. By
+induction on $m$ and retract functoriality, a finite product
+$M = \prod_{b = 0}^{m - 1} M_b$ satisfies $\pd_R(M) < d$ whenever
+$\pd_R(M_b) < d$ for every $b$ (\leandecl{hasProjDimLT\lu{}pi\lu{}fin}{101})
+and $\pd_R(M) \ge d$ whenever $\pd_R(M_{b_0}) \ge d$ for some $b_0$
+(\leandecl{not\lu{}hasProjDimLT\lu{}pi\lu{}fin}{150}).
+
+\begin{proposition}[Projective dimension of variable-ideal quotients]\label{prop:var-pd}
+For every finite subset $S \subseteq \mathcal{I}$, $\pd_R(R / V(S)) = |S|$
+\textup{(}\leandecl{hasProjDim\lu{}varIdeal}{363}\textup{)}.
+\end{proposition}
+
+\begin{proof}
+We prove by induction on $|T|$
+(\leandecl{hasProjDim\lu{}and\lu{}ext\lu{}varIdeal}{257}) that every subset
+$T \subseteq S$ satisfies $\pd_R(R / V(T)) \le |T|$ and
+$\Ext^{|T|}_R(R / V(T), R / V(S)) \ne 0$. When $T = \emptyset$, $V(\emptyset) =
+(0)$, so $R / V(\emptyset) \cong R$ is free of rank~$1$ (hence projective,
+giving $\pd_R(R / V(\emptyset)) \le 0$), and the quotient map
+$R / V(\emptyset) \to R / V(S)$ is nonzero by Lemma~\ref{lem:var}(1), providing
+a nonzero class in $\Hom_R(R / V(\emptyset), R / V(S)) \cong
+\Ext^0_R(R / V(\emptyset), R / V(S))$.
+
+For the inductive step, let $T' = T \cup \{v\} \subseteq S$ with
+$v \in S \setminus T$ and set $k = |T|$. Assume $\pd_R(R / V(T)) \le k$ and fix
+$0 \ne e \in \Ext^k_R(R / V(T), R / V(S))$. By Lemma~\ref{lem:var}(2) and
+$V(T') = R X_v + V(T)$, multiplication by $X_v$ gives a short exact sequence
+\[
+  0 \longrightarrow R / V(T) \xrightarrow{\,\cdot X_v\,} R / V(T)
+    \longrightarrow R / V(T') \longrightarrow 0.
+\]
+Since $\pd_R(R / V(T)) < k + 1 < k + 2$, rule~(c) yields $\pd_R(R / V(T')) <
+k + 2$, so $\pd_R(R / V(T')) \le k + 1$. The contravariant long exact sequence
+for $\Ext^\bullet_R(-, R / V(S))$ gives an exact segment
+\[
+  \Ext^k_R(R / V(T), R / V(S)) \xrightarrow{\,(\cdot X_v)^*\,}
+  \Ext^k_R(R / V(T), R / V(S)) \xrightarrow{\;\delta\;}
+  \Ext^{k + 1}_R(R / V(T'), R / V(S)).
+\]
+By $R$-linearity of $\Ext$ over the commutative ring $R$, precomposition with
+$X_v \cdot \id_{R / V(T)}$ equals postcomposition with
+$X_v \cdot \id_{R / V(S)}$, which vanishes since $v \in S$ implies
+$X_v \in V(S)$. Thus $(\cdot X_v)^* = 0$, so $\delta$ is injective and
+$\delta(e) \ne 0$. Setting $T = S$ gives $\pd_R(R / V(S)) \le |S|$ and
+$\Ext^{|S|}_R(R / V(S), R / V(S)) \ne 0$, whence $\pd_R(R / V(S)) = |S|$.
+\end{proof}
+
+\section{Exact Module Structure and Proof of the Main Theorems}\label{sec:proof}
+
+\subsection{Equivariance, stabilization, and codimension}\label{subsec:equiv}
+
+\begin{proof}[Proof of Proposition~\ref{prop:equiv}]
+(1) For $1 \le m \le n$ and any injective map
+$f \colon \{0, \dots, m - 1\} \to \{0, \dots, n - 1\}$, we have
+$\varphi_f(x_a) = x_{f(a)}$ and $\varphi_f(y_a) = y_{f(a)}$, so
+$\varphi_f(x_a x_b) = x_{f(a)} x_{f(b)} \in I_n$,
+$\varphi_f(y_a x_a) = y_{f(a)} x_{f(a)} \in I_n$, and (as $b \ne a, d$ implies
+$f(b) \ne f(a), f(d)$)
+$\varphi_f(y_b(x_a - x_d)) = y_{f(b)}(x_{f(a)} - x_{f(d)}) \in I_n$. Thus
+$\varphi_f(I_m) R_{c, n} \subseteq I_n$, proving $\Sym$-invariance and hence
+$\Inc^i$-invariance for every $i \ge 0$.
+
+(2) Fix $i \ge 0$ and $n \ge i + 3$. By~(1), $\sum_g \varphi_g(I_{i + 3})
+R_{c, n} \subseteq I_n$ over all strictly increasing
+$g \colon \{0, \dots, i + 2\} \to \{0, \dots, n - 1\}$ fixing
+$\{0, \dots, i - 1\}$. Conversely, any defining generator of $I_n$ in
+Definition~\ref{def:chain} uses at most three column indices
+$u, v, w \in \{0, \dots, n - 1\}$. The set
+$S = \{0, \dots, i - 1\} \cup \{u, v, w\}$ satisfies $|S| \le i + 3 \le n$, so
+there exists $T \subseteq \{0, \dots, n - 1\}$ containing $S$ with
+$|T| = i + 3$. Its strictly increasing enumeration
+$g \colon \{0, \dots, i + 2\} \to \{0, \dots, n - 1\}$ fixes every $j < i$ by
+strong induction (since $j \le g(j)$ and $j = g(k)$ for some $k$, while
+$k < j$ gives $g(k) = k < j$ and $k > j$ gives $j \le g(j) < g(k) = j$), and
+contains $u, v, w$ in its image, realizing the chosen generator as the
+$\varphi_g$-image of a defining generator of $I_{i + 3}$. Hence $I$ stabilizes
+at index $i + 3$ under $\Inc^i$. Taking $i = 0$ gives $\Inc$-stabilization at
+index~$3$, and therefore $\Sym$-stabilization at index~$3$ since
+$I_n = \sum_{g \text{ strictly increasing}} \varphi_g(I_3) R_{c, n} \subseteq
+\sum_{g \text{ injective}} \varphi_g(I_3) R_{c, n} \subseteq I_n$.
+
+(3) Every defining generator of $I_n$ lies in the prime variable ideal
+$J^{(0)}_n = \langle x_0, \dots, x_{n - 1} \rangle$
+(\leandecl{binomIdeal\lu{}le\lu{}row0}{687}), which is proper by
+Lemma~\ref{lem:var}(1), whereas $x_a^2 \in I_n$ for each $0 \le a < n$; hence
+$I_n \subsetneq R_{c, n}$ and $\sqrt{I_n} = J^{(0)}_n$. As
+$R_{c, n} / J^{(0)}_n$ is a polynomial ring in $(c - 1) n$ variables over $K$,
+$\dim(R_{c, n} / I_n) = (c - 1) n$ and $\codim_{R_{c, n}}(I_n) = n$.
+\end{proof}
+
+\begin{remark}[Sharpness of stability index $3$]\label{rem:stab}
+For $c \ge 2$, the stability index~$3$ is minimal: family~(iii) is trivial in
+$I_2$, so the $\Sym$-orbit of $I_2$ in $R_{c, 3}$ generates only the monomial
+ideal $\langle x_a x_b, y_a x_a : 0 \le a, b < 3 \rangle$, which omits
+$y_0(x_1 - x_2) \in I_3$.
+\end{remark}
+
+\subsection{Cross-annihilation, normal form, and the restriction map}\label{subsec:iota}
+
+Fix a field $K$ and integers $c \ge 2$ and $n \ge 1$, and write $R = R_{c, n}$.
+Define the variable subsets of $\{0, \dots, c - 1\} \times \{0, \dots, n - 1\}$:
+\begin{align*}
+  S_0    &= \{(0, a) : 0 \le a < n\} & (|S_0| &= n), \\
+  S_{01} &= \{(0, a) : 0 \le a < n\} \cup \{(1, b) : 0 \le b < n\} & (|S_{01}| &= 2 n), \\
+  S_P(b) &= S_0 \cup \{(1, b') : 0 \le b' < n,\; b' \ne b\} & (|S_P(b)| &= 2 n - 1),
+\end{align*}
+so $S_P(b) \cup \{(1, b)\} = S_{01}$ and $(1, b) \notin S_P(b)$ for each
+$0 \le b < n$. Set $S_n = R / V(S_0)$, $Q_n = R / V(S_{01})$, and
+$P_b = R / V(S_P(b))$ ($0 \le b < n$); Proposition~\ref{prop:var-pd} gives
+(\leandecl{hasProjDim\lu{}aux\lu{}varIdeals}{1233})
+\[
+  \pd_R(S_n) = n, \qquad \pd_R(Q_n) = 2 n, \qquad
+  \pd_R(P_b) = 2 n - 1 \quad (0 \le b < n).
+\]
+Since $I_n \subseteq V(S_0)$, the natural surjection
+$q \colon R / I_n \twoheadrightarrow S_n$ has kernel $M_n = \ker(q) =
+V(S_0) / I_n$, giving the short exact sequence
+\begin{equation}\label{eq:ses0}
+  0 \longrightarrow M_n \longrightarrow R / I_n \xrightarrow{\;q\;} S_n
+    \longrightarrow 0.
+\end{equation}
+Write $e_a = \overline{x}_a \in M_n$ for $0 \le a < n$, and when $n \ge 2$ fix
+$\tau(b) \ne b$ (\leandecl{otherCol}{677}, \leandecl{otherCol\lu{}ne}{680}) by
+$\tau(0) = 1$ and $\tau(b) = 0$ for $b \ge 1$.
+
+\begin{lemma}[Cross-annihilation]\label{lem:cross}
+For all distinct $b_1, b_2 \in \{0, \dots, n - 1\}$ and every
+$d \in \{0, \dots, n - 1\}$, $y_{b_1} y_{b_2} x_d \in I_n$
+\textup{(}\leandecl{yyx\lu{}mem\lu{}binom}{654}\textup{)}.
+\end{lemma}
+
+\begin{proof}
+If $d = b_2$ or $d = b_1$, then $y_{b_1} y_{b_2} x_d$ is a multiple of
+$y_{b_2} x_{b_2}$ or $y_{b_1} x_{b_1}$ in $I_n$
+(\leandecl{yx\lu{}mem\lu{}binom}{640}). Otherwise $b_1 \ne d$ and
+$b_1 \ne b_2$, so $y_{b_1}(x_d - x_{b_2}) \in I_n$
+(\leandecl{yx\lu{}sub\lu{}mem\lu{}binom}{646}) and $y_{b_2} x_{b_2} \in I_n$,
+giving $y_{b_1} y_{b_2} x_d = y_{b_2} \cdot y_{b_1}(x_d - x_{b_2}) +
+y_{b_1} \cdot (y_{b_2} x_{b_2}) \in I_n$.
+\end{proof}
+
+\begin{lemma}[Normal-form decomposition of $M_n$]\label{lem:nf}
+Assume $n \ge 2$. Every $z \in M_n$ admits a representation
+\textup{(}\leandecl{row0\lu{}decomp\lu{}mod\lu{}binom}{702}\textup{)}
+\begin{equation}\label{eq:nf}
+  z = \sum_{a = 0}^{n - 1} t_a e_a
+    + \sum_{b = 0}^{n - 1} (y_b u_b) e_{\tau(b)},
+\end{equation}
+where each $t_a \in R$ avoids $S_{01}$ and each $u_b \in R$ avoids $S_P(b)$.
+\end{lemma}
+
+\begin{proof}
+Lift $z$ to $f \in V(S_0)$. Since polynomials avoiding a given variable subset
+are closed under finite sums (\leandecl{avoidsVars\lu{}sum}{393}), by
+Lemma~\ref{lem:var}(1) it suffices to decompose a single monomial term
+$\alpha X^m$ ($\alpha \in K$) with $m(0, a) \ge 1$ for some $a$. If
+$m(0, a) \ge 2$ or $m(0, a') \ge 1$ for some $a' \ne a$, then $\alpha X^m$ is
+divisible by $x_a^2$ or $x_a x_{a'}$ in $I_n$
+(\leandecl{xx\lu{}mem\lu{}binom}{634}) and vanishes in $M_n$. Otherwise
+$m(0, a) = 1$ and $m(0, a') = 0$ for all $a' \ne a$; put
+$m_1 = m - e_{(0, a)}$, so $\alpha X^m = (\alpha X^{m_1}) x_a$ and $m_1$
+vanishes on $S_0$. If $m_1(1, b) = 0$ for all $b$, then
+$t_a = \alpha X^{m_1}$ avoids $S_{01}$ and $\overline{\alpha X^m} = t_a e_a$.
+If $m_1(1, b) \ge 1$ and $m_1(1, b') \ge 1$ for two distinct $b \ne b'$, then
+$\alpha X^m$ is divisible by $y_{b'} y_b x_a \in I_n$ (Lemma~\ref{lem:cross})
+and vanishes in $M_n$. Otherwise there is a unique $b$ with $m_1(1, b) \ge 1$;
+setting $u_b = \alpha X^{m_1 - e_{(1, b)}}$ (which avoids $S_P(b)$), we have
+$\alpha X^m = y_b u_b x_a$, which lies in $I_n$ when $b = a$ and is congruent
+modulo $I_n$ to $y_b u_b x_{\tau(b)}$ when $b \ne a$ because
+$u_b \cdot y_b(x_a - x_{\tau(b)}) \in I_n$ (as $b \ne \tau(b)$). Summing over
+$m \in \supp(f)$ yields~\eqref{eq:nf}.
+\end{proof}
+
+\begin{lemma}[Canonical restriction homomorphism]\label{lem:iota}
+For all $c \ge 2$ and $n \ge 1$, there exists an $R$-linear homomorphism
+$\iota_n \colon M_n \to \prod_{b = 0}^{n - 1} P_b$
+\textup{(}\leandecl{exists\lu{}iotaMap}{907}\textup{)} satisfying
+\begin{equation}\label{eq:iota-gen}
+  \iota_n(e_a)_b = \begin{cases}
+    0,            & \text{if } b = a, \\
+    \overline{1}, & \text{if } b \ne a.
+  \end{cases}
+\end{equation}
+In particular, when $n \ge 2$, on any expression of the form~\eqref{eq:nf} and
+for each $0 \le b < n$,
+\begin{equation}\label{eq:iota-nf}
+  \iota_n\left(\sum_{a = 0}^{n - 1} t_a e_a
+    + \sum_{b' = 0}^{n - 1} (y_{b'} u_{b'}) e_{\tau(b')}\right)_b
+  = \overline{\sum_{a \ne b} t_a + y_b u_b} \in P_b.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each exponent $m$, set $d_0(m) = \sum_{a = 0}^{n - 1} m(0, a)$, and define
+a $K$-linear map $\Phi_0 \colon R \to \prod_{b = 0}^{n - 1} P_b$ on the
+monomial basis (\leandecl{monomialLift}{562},
+\leandecl{monomialLift\lu{}monomial}{600}) by $\Phi_0(X^m) = 0$ if
+$d_0(m) \ne 1$, and, when $d_0(m) = 1$ with unique $a$ satisfying
+$m(0, a) = 1$,
+\[
+  \Phi_0(X^m)_b = \begin{cases}
+    0, & \text{if } b = a, \\
+    X^{m - e_{(0, a)}} \bmod V(S_P(b)), & \text{if } b \ne a.
+  \end{cases}
+\]
+For every variable $X_v$ and every monomial $X^m$ with $d_0(m) \ge 1$, we have
+$\Phi_0(X_v X^m) = X_v \cdot \Phi_0(X^m)$: if $v = (0, a_0)$ is in row~$0$,
+then $d_0(m + e_v) \ge 2$ and $x_{a_0} \in V(S_P(b))$ kill both sides; if $v$
+is not in row~$0$, then $d_0(m + e_v) = d_0(m)$ and $(m + e_v) - e_{(0, a)} =
+(m - e_{(0, a)}) + e_v$ when $m(0, a) = 1$. Induction on monomial degree and
+$K$-bilinearity give
+\begin{equation}\label{eq:phi-lin}
+  \Phi_0(f g) = f \cdot \Phi_0(g)
+  \qquad \text{for all } f \in R \text{ and all } g \in V(S_0),
+\end{equation}
+and evaluating at $x_a = X^{e_{(0, a)}}$ gives $\Phi_0(x_a)_b = 0$ for $b = a$
+and $\overline{1}$ for $b \ne a$.
+
+By~\eqref{eq:phi-lin}, to see that $\Phi_0(I_n) = 0$ it suffices to check the
+three generator families of Definition~\ref{def:chain}: (i)
+$\Phi_0(x_a x_b) = x_a \cdot \Phi_0(x_b) = 0$ since $x_a \in V(S_P(b'))$ for
+all $b'$; (ii) $\Phi_0(y_a x_a)_{b'} = y_a \cdot \Phi_0(x_a)_{b'}$ vanishes for
+$b' = a$ via $\Phi_0(x_a)_a = 0$ and for $b' \ne a$ via $y_a \in V(S_P(b'))$;
+(iii) for $b \ne a, d$, $\Phi_0(y_b(x_a - x_d))_{b'} = y_b \cdot
+(\Phi_0(x_a)_{b'} - \Phi_0(x_d)_{b'})$ vanishes for $b' \ne b$ via
+$y_b \in V(S_P(b'))$ and for $b' = b$ via $\overline{1} - \overline{1} = 0$.
+Thus $\Phi_0$ descends to $R / I_n$, and its restriction $\iota_n$ to
+$M_n = V(S_0) / I_n$ is $R$-linear by~\eqref{eq:phi-lin} and
+satisfies~\eqref{eq:iota-gen}. Identity~\eqref{eq:iota-nf} follows by
+$R$-linearity since $y_{b'} \in V(S_P(b))$ for $b' \ne b$ and $\tau(b) \ne b$.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:pd} and Corollary~\ref{cor:disproof}}{Proof of Theorem 1.4 and Corollary 1.5}}\label{subsec:mainproof}
+
+In~\eqref{eq:ses0}, since $\pd_R(S_n) = n < n + 1$, every integer $d \ge n + 1$
+satisfies
+\begin{equation}\label{eq:shift0}
+  \pd_R(M_n) = d \quad \Longrightarrow \quad \pd_R(R / I_n) = d:
+\end{equation}
+rule~(a) gives $\pd_R(R / I_n) < d + 1$ from $\pd_R(M_n) < d + 1$ and
+$\pd_R(S_n) < d + 1$, while $\pd_R(R / I_n) < d$ would imply $\pd_R(M_n) < d$
+by rule~(b). Both $d = 2 n$ (for $n \ge 1$) and $d = 2 n - 1$ (for $n \ge 2$)
+satisfy $d \ge n + 1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pd}]
+Let $K$ have prime characteristic~$p$, let $c \ge 2$ and $n \ge 1$, and keep
+the notation of Section~\ref{subsec:iota} (\leandecl{projDim\lu{}binomIdeal}{1430}).
+In $K$, $(n - 1) \cdot 1_K = 0$ if and only if $p \mid (n - 1)$.
+
+\emph{Case 1: $p \nmid (n - 1)$}
+(\leandecl{bijective\lu{}iotaMap\lu{}of\lu{}ne\lu{}zero}{1306}). Since
+$p \mid 0$, we have $n \ge 2$, and $\mu = (n - 1) \cdot 1_K \in K^\times$. We
+show that $\iota_n \colon M_n \to \prod_{b = 0}^{n - 1} P_b$ is bijective (and
+hence preserves projective dimension,
+\leandecl{hasProjDimLT\lu{}of\lu{}linearEquiv}{94}). For injectivity, if
+$\iota_n(z) = 0$, expand $z$ as in~\eqref{eq:nf}; for each $b$,
+\eqref{eq:iota-nf} gives $\sum_{a \ne b} t_a + y_b u_b \in V(S_P(b))$. Since
+$\sum_{a \ne b} t_a$ avoids $S_{01} = S_P(b) \cup \{(1, b)\}$ and $u_b$ avoids
+$S_P(b)$, Lemma~\ref{lem:var}(4) yields $\sum_{a \ne b} t_a = 0$ and $u_b = 0$
+for all $b$. Putting $\Sigma = \sum_{a = 0}^{n - 1} t_a$, we have $t_b =
+\Sigma - \sum_{a \ne b} t_a = \Sigma$ for all $b$; summing over $b$ yields
+$\Sigma = n \Sigma$, so $\mu \Sigma = 0$, whence $\Sigma = 0$, all $t_b = 0$,
+and $z = 0$. For surjectivity, given $w = (g_b \bmod V(S_P(b)))_b$, set
+$G = \sum_{b = 0}^{n - 1} g_b$ and $f_a = \mu^{-1} G - g_a$; then
+$\sum_{a \ne b} f_a = (n - 1)\mu^{-1} G - (G - g_b) = g_b$, so
+$z = \sum_{a = 0}^{n - 1} f_a e_a$ satisfies $\iota_n(z) = w$
+by~\eqref{eq:iota-gen}. Since $\pd_R(P_b) = 2 n - 1$ for all $0 \le b < n$ and
+$n \ge 2$, the finite-product bounds yield $\pd_R(M_n) = 2 n - 1$,
+and~\eqref{eq:shift0} gives $\pd_R(R / I_n) = 2 n - 1$.
+
+\emph{Case 2: $p \mid (n - 1)$.} Now $(n - 1) \cdot 1_K = 0$ in $K$. Set
+$\sigma_n = \sum_{a = 0}^{n - 1} e_a \in M_n$. For every $0 \le b < n$,
+$x_b \sigma_n = \sum_{a = 0}^{n - 1} \overline{x_b x_a} = 0$ by family~(i), and
+$y_b \sigma_n = \overline{y_b x_b} + \sum_{a \ne b} \overline{y_b x_a} = 0$
+because $\overline{y_b x_b} = 0$ by family~(ii) while the remaining sum is
+empty for $n = 1$ and equals $(n - 1)\overline{y_b x_{\tau(b)}} = 0$ by
+family~(iii) for $n \ge 2$. Hence $f \bmod V(S_{01}) \mapsto f \sigma_n$
+defines an $R$-linear map $j_n \colon Q_n \to M_n$.
+
+To prove injectivity of $j_n$
+(\leandecl{eq\lu{}zero\lu{}of\lu{}mul\lu{}row0\lu{}sum\lu{}mem}{1122}), define
+a $K$-linear map $\Psi \colon R \to R$ on monomials by $\Psi(X^m) =
+X^{m - e_{(0, 0)}}$ if $\sum_a m(0, a) = 1$, $m(0, 0) = 1$, and
+$\sum_b m(1, b) = 0$, and $\Psi(X^m) = 0$ otherwise. Every monomial multiple
+$X^m x_a x_b$ has row-$0$ degree at least~$2$ and every $X^m y_b x_a$ has
+row-$1$ degree at least~$1$, so $\Psi(I_n) = 0$. Given $q \in \ker(j_n)$, pick
+a lift $t \in R$ avoiding $S_{01}$ by Lemma~\ref{lem:var}(3). Then
+$t \sum_{a = 0}^{n - 1} x_a \in I_n$, and for each $m \in \supp(t)$ we have
+$\Psi(X^m x_0) = X^m$ and $\Psi(X^m x_a) = 0$ for $a \ne 0$, so
+$t = \Psi(t \sum_{a = 0}^{n - 1} x_a) = 0$ and $q = 0$.
+
+If $n = 1$, then $V(S_0) = R x_0$ and $\sigma_1 = e_0$, so $j_1 \colon Q_1
+\xrightarrow{\sim} M_1$ is an isomorphism; hence $\pd_R(M_1) = \pd_R(Q_1) = 2$,
+and~\eqref{eq:shift0} gives $\pd_R(R / I_1) = 2 = 2 n$.
+
+Assume now $n \ge 2$ (so $n \ge p + 1 \ge 3$), let $E_n = \im(\iota_n)$, let
+$\rho_b \colon P_b \twoheadrightarrow Q_n$ be the natural quotient map (as
+$V(S_P(b)) \subseteq V(S_{01})$), and define $\pi_n \colon \prod_{b = 0}^{n - 1}
+P_b \to Q_n$ by $\pi_n(w) = \sum_{b = 0}^{n - 1} \rho_b(w_b)$. The sequence
+\begin{equation}\label{eq:ses1}
+  0 \longrightarrow E_n \longrightarrow \prod_{b = 0}^{n - 1} P_b
+    \xrightarrow{\;\pi_n\;} Q_n \longrightarrow 0
+\end{equation}
+is exact: $\pi_n$ is surjective (concentrating in coordinate $b = 0$); for any
+$z \in M_n$ written as in~\eqref{eq:nf}, \eqref{eq:iota-nf} and
+$y_b \in V(S_{01})$ give
+$\pi_n(\iota_n(z)) = \sum_b \sum_{a \ne b} (t_a \bmod V(S_{01})) =
+\sum_a (n - 1)(t_a \bmod V(S_{01})) = 0$; and if $\pi_n(w) = 0$, decomposing
+each lift of $w_b$ via Lemma~\ref{lem:var}(4) as $w_b = (t_b + y_b u_b) \bmod
+V(S_P(b))$ with $t_b$ avoiding $S_{01}$ and $u_b$ avoiding $S_P(b)$ forces
+$\sum_b t_b \in V(S_{01})$, hence $\sum_b t_b = 0$ by Lemma~\ref{lem:var}(1),
+so $\sum_{a \ne b} (-t_a) = t_b$ and $z = \sum_a (-t_a) e_a + \sum_b (y_b u_b)
+e_{\tau(b)}$ satisfies $\iota_n(z) = w$ by~\eqref{eq:iota-nf}.
+
+Next, the sequence
+\begin{equation}\label{eq:ses2}
+  0 \longrightarrow Q_n \xrightarrow{\;j_n\;} M_n \xrightarrow{\;\iota_n\;}
+    E_n \longrightarrow 0
+\end{equation}
+is exact: $j_n$ is injective, $\iota_n \colon M_n \to E_n$ is surjective,
+$\iota_n(f \sigma_n)_b = f \cdot (n - 1)\overline{1} = 0$ by~\eqref{eq:iota-gen},
+and if $\iota_n(z) = 0$, writing $z$ as in~\eqref{eq:nf} and applying
+\eqref{eq:iota-nf} and Lemma~\ref{lem:var}(4) gives $\sum_{a \ne b} t_a = 0$
+and $u_b = 0$ for all $b$, so every $t_b$ equals $\Sigma = \sum_a t_a$ and
+$z = \Sigma \sigma_n = j_n(\Sigma \bmod V(S_{01}))$.
+
+In~\eqref{eq:ses1}, $\pd_R(\prod_b P_b) < 2 n$ and $\pd_R(Q_n) = 2 n < 2 n + 1$,
+so rule~(b) yields $\pd_R(E_n) < 2 n$. In~\eqref{eq:ses2}, rule~(a) yields
+$\pd_R(M_n) < 2 n + 1$, while $\pd_R(M_n) < 2 n$ would imply $\pd_R(Q_n) < 2 n$
+by rule~(b), contradicting $\pd_R(Q_n) = 2 n$. Thus $\pd_R(M_n) = 2 n$,
+and~\eqref{eq:shift0} yields $\pd_R(R / I_n) = 2 n$.
+\end{proof}
+
+\begin{remark}[Characteristic zero]\label{rem:char0}
+Case~1 (together with the $n = 1$ case) uses only $(n - 1) \cdot 1_K \ne 0$ for
+$n \ge 2$. Thus over any field $K$ of characteristic zero and for every
+$c \ge 2$, $\pd_{R_{c, n}}(R_{c, n} / I_n)$ equals $2$ for $n = 1$ and
+$2 n - 1$ for all $n \ge 2$, so the non-linearity of $(I_n)_{n \ge 1}$ is
+genuinely a positive-characteristic phenomenon.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:disproof}]
+Suppose $\pd_{R_{c, n}}(R_{c, n} / I_n) = a n + b$ for all $n \ge N$ with
+$a, b \in \Z$ and $N \ge 1$. Since $p \ge 2$, the index $n_0 = p N + 1 \ge N$
+satisfies $p \mid (n_0 - 1)$, $p \nmid ((n_0 + 1) - 1)$, and
+$p \mid ((n_0 + p) - 1)$. Theorem~\ref{thm:pd} gives $a n_0 + b = 2 n_0$,
+$a(n_0 + 1) + b = 2 n_0 + 1$, and $a(n_0 + p) + b = 2 n_0 + 2 p$; subtracting
+the first equation from the second and third yields $a = 1$ and $a p = 2 p$
+(hence $a = 2$), a contradiction. Combining this with
+Proposition~\ref{prop:equiv} (for instance at $K = \F_2$ lifted to an arbitrary
+universe via \leandecl{charP\lu{}ulift}{1789}, $c = 2$, and $i = 0$) disproves
+Conjecture~\ref{conj:lnnr}.
+\end{proof}
+
+\section{Concluding Remarks and Formal Verification}\label{sec:remarks}
+
+\subsection{Extensions, regularity oscillation, and open questions}\label{subsec:open}
+
+Several further observations and open questions arise naturally:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Prescribed residue classes and prime-power periods.} Over a field
+    $K$ of prime characteristic~$p$ with $c \ge 2$, replacing family~(ii) by
+    $y_b(x_b + \mu x_a)$ ($b \ne a$) for a fixed $\mu \in \F_p$ shifts the
+    symmetric eigenvalue from $n - 1$ to $n - 1 - \mu$, placing the jump to
+    $2 n$ at any residue class $n \equiv 1 + \mu \pmod{p}$ with stability index
+    at most~$3$. Encoding $\binom{n - 1}{p^e}$ via $e$-subsets of columns
+    similarly produces $\Sym$-invariant binomial chains whose projective
+    dimension oscillates with period $p^{e + 1}$, and taking row-disjoint sums
+    across multiple pairs of rows yields periodic jumps of arbitrarily large
+    amplitude.
+  \item \emph{Eventual quasi-linearity in positive characteristic.} In all of
+    these examples, $\pd_{R_{c, n}}(R_{c, n} / I_n)$ has constant linear slope
+    and a $p$-power-periodic intercept. It is natural to ask whether
+    $\pd_{R_{c, n}}(R_{c, n} / I_n)$ is always eventually quasi-linear (with
+    constant slope and $p$-power period) for every $\Sym$-invariant or
+    $\Inc^i$-invariant chain of proper ideals when $\ch(K) = p > 0$.
+  \item \emph{Induced periodicity of Castelnuovo--Mumford regularity and open
+    cases.} Because the maps in~\eqref{eq:ses0}--\eqref{eq:ses2} are
+    homogeneous of degree~$0$ (with $Q_n$ and each $P_b$ shifted in degree
+    by~$-1$, both of regularity~$1$), when $\ch(K) = p > 0$, $c \ge 2$,
+    $n \ge 3$, and $p \mid (n - 1)$, the graded $\Tor$ sequence
+    of~\eqref{eq:ses1} yields $\Tor^R_{2 n - 1}(E_n, K)_{2 n + 1} \cong
+    \Tor^R_{2 n}(Q_n(-1), K)_{2 n + 1} \cong K$ and $\reg_R(E_n) = 2$, which
+    propagates through~\eqref{eq:ses2} and~\eqref{eq:ses0} to give
+    $\reg_R(R / I_n) = 2$ (whereas $\reg_R(R / I_n) = 1$ whenever
+    $p \nmid (n - 1)$ or $n = 1$; compare \cite[Conjecture~1.1]{LNNR21} and
+    \cite[Conjecture~1.1(ii)]{LeNguyen26}). By contrast,
+    Conjecture~\ref{conj:lnnr} remains open over fields of characteristic zero
+    for all $c \ge 1$, as well as for $c = 1$ in positive characteristic.
+\end{enumerate}
+
+\subsection{Formal verification in Lean 4}\label{subsec:lean}
+
+The complete proof of Proposition~\ref{prop:equiv}, Theorem~\ref{thm:pd}, and
+Corollary~\ref{cor:disproof} is formalized in Lean~4 (\texttt{v4.35.0-rc2})
+against Mathlib~\cite{Mathlib20} in the single standalone module
+\texttt{Arxiv180906877.lean} (2,155~lines, 53~declarations: 39~private
+auxiliary declarations and 14~public universe-polymorphic declarations across
+13~Mathlib imports, namely 4~public specification imports and 9~private
+homological and ring-theoretic imports). Tables~\ref{tab:public}
+and~\ref{tab:arch} record the exported declarations and section structure.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Public declarations in namespace \texttt{Arxiv180906877}.}
+  \label{tab:public}
+  {\footnotesize
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    Declaration & Paper reference & Line \\
+    \midrule
+    \texttt{ChainRing}, \texttt{IsSymInvariant}, \texttt{IsIncInvariant} &
+      Sec.~\ref{subsec:bg} & \texttt{\#L1801, \#L1804, \#L1814} \\
+    \texttt{StabilizesInc}, \texttt{StabilizesSym} &
+      Sec.~\ref{subsec:bg} & \texttt{\#L1824, \#L1834} \\
+    \texttt{counterexampleChain} &
+      Def.~\ref{def:chain} & \texttt{\#L1845} \\
+    \texttt{isSymInvariant\lu{}counterexampleChain} &
+      Prop.~\ref{prop:equiv}(1) & \texttt{\#L1855} \\
+    \texttt{isIncInvariant\lu{}counterexampleChain} &
+      Prop.~\ref{prop:equiv}(1) & \texttt{\#L1871} \\
+    \texttt{stabilizesInc\lu{}counterexampleChain} &
+      Prop.~\ref{prop:equiv}(2) & \texttt{\#L1877} \\
+    \texttt{stabilizesSym\lu{}counterexampleChain} &
+      Prop.~\ref{prop:equiv}(2) & \texttt{\#L1984} \\
+    \texttt{proper\lu{}counterexampleChain} &
+      Prop.~\ref{prop:equiv}(3) & \texttt{\#L1995} \\
+    \texttt{projectiveDimension\lu{}counterexampleChain} &
+      Thm.~\ref{thm:pd} & \texttt{\#L2003} \\
+    \texttt{not\lu{}eventuallyLinear\lu{}counterexampleChain} &
+      Cor.~\ref{cor:disproof} & \texttt{\#L2013} \\
+    \texttt{not\lu{}arxiv\lu{}1809\lu{}06877} &
+      Cor.~\ref{cor:disproof} & \texttt{\#L2062} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Section-by-section structure of \texttt{Arxiv180906877.lean}.}
+  \label{tab:arch}
+  {\footnotesize
+  \begin{tabular}{@{}llrr@{}}
+    \toprule
+    Module section & Paper counterpart & Lines & Decls \\
+    \midrule
+    Header and imports & Overview & \texttt{1--77} & 0 \\
+    1.\ Variable-ideal projective dimensions &
+      Sec.~\ref{sec:varideal} (Lem.~\ref{lem:var}, Prop.~\ref{prop:var-pd}) &
+      \texttt{78--372} & 11 \\
+    2.\ Binomial chain decomposition and $\pd$ &
+      Secs.~\ref{subsec:iota}--\ref{subsec:mainproof}
+      (Lems.~\ref{lem:cross}--\ref{lem:iota}, Thm.~\ref{thm:pd}) &
+      \texttt{373--1795} & 28 \\
+    3.\ Public definitions, theorems, axioms &
+      Prop.~\ref{prop:equiv}, Thm.~\ref{thm:pd}, Cor.~\ref{cor:disproof} &
+      \texttt{1796--2155} & 14 \\
+    \midrule
+    Total & & \texttt{1--2155} & 53 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The module compiles without warnings under \texttt{-DwarningAsError=true} and
+the Mathlib standard linter set, with no \texttt{sorry}, no \texttt{decide} or
+\texttt{native\_decide}, and no custom axioms. All eight exported theorems are
+verified by \texttt{\#guard\_msgs in \#print axioms} (at
+\texttt{\#L2104}--\texttt{\#L2153}) and by independent kernel replay via
+\texttt{comparator} against \texttt{Challenge.lean} to depend solely on
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{99}
+
+\bibitem{Cohen67}
+D.~E. Cohen, \emph{On the laws of a metabelian variety}, J. Algebra \textbf{5}
+  (1967), no.~3, 267--273, doi:10.1016/0021-8693(67)90039-7.
+
+\bibitem{Ganapathy24}
+K.~Ganapathy, \emph{Resolutions of symmetric ideals via stratifications of
+  derived categories}, preprint (2024), arXiv:2407.16071.
+
+\bibitem{Ganapathy25}
+K.~Ganapathy, \emph{$\mathrm{GL}$-algebras in positive characteristic~{II}: the
+  polynomial ring}, Proc. Lond. Math. Soc. (3) \textbf{131} (2025), no.~6,
+  Paper No.~e70112, doi:10.1112/plms.70112; preprint arXiv:2407.13604.
+
+\bibitem{HillarSullivant12}
+C.~J. Hillar and S.~Sullivant, \emph{Finite {G}r\"obner bases in infinite
+  dimensional polynomial rings and applications}, Adv. Math. \textbf{229}
+  (2012), no.~1, 1--25, doi:10.1016/j.aim.2011.08.009.
+
+\bibitem{LNNR20}
+D.~V. Le, U.~Nagel, H.~D. Nguyen, and T.~R\"omer, \emph{Codimension and
+  projective dimension up to symmetry}, Math. Nachr. \textbf{293} (2020),
+  no.~2, 346--362, doi:10.1002/mana.201800413; preprint arXiv:1809.06877.
+
+\bibitem{LNNR21}
+D.~V. Le, U.~Nagel, H.~D. Nguyen, and T.~R\"omer, \emph{{C}astelnuovo--{M}umford
+  regularity up to symmetry}, Int. Math. Res. Not. IMRN \textbf{2021} (2021),
+  no.~14, 11010--11049, doi:10.1093/imrn/rnz382.
+
+\bibitem{LeNguyen26}
+D.~V. Le and H.~D. Nguyen, \emph{On regularity and projective dimension of
+  invariant chains of monomial ideals}, Michigan Math. J. \textbf{76} (2026),
+  no.~1, 25--46, doi:10.1307/mmj/20226329; preprint arXiv:2206.15141.
+
+\bibitem{Mathlib20}
+The mathlib Community, \emph{The {L}ean mathematical library}, in
+  \emph{Proceedings of the 9th ACM SIGPLAN International Conference on
+  Certified Programs and Proofs (CPP 2020)}, ACM, New York, 2020,
+  pp.~367--381, doi:10.1145/3372885.3373824.
+
+\bibitem{Murai20}
+S.~Murai, \emph{Betti tables of monomial ideals fixed by permutations of the
+  variables}, Trans. Amer. Math. Soc. \textbf{373} (2020), no.~10, 7087--7107,
+  doi:10.1090/tran/8159.
+
+\bibitem{NagelRoemer17}
+U.~Nagel and T.~R\"omer, \emph{Equivariant {H}ilbert series in non-{N}oetherian
+  polynomial rings}, J. Algebra \textbf{486} (2017), 204--245,
+  doi:10.1016/j.jalgebra.2017.05.011.
+
+\bibitem{NagelRoemer19}
+U.~Nagel and T.~R\"omer, \emph{$\mathrm{FI}$- and $\mathrm{OI}$-modules with
+  varying coefficients}, J. Algebra \textbf{535} (2019), 286--322,
+  doi:10.1016/j.jalgebra.2019.06.029.
+
+\bibitem{Raicu21}
+C.~Raicu, \emph{Regularity of $\mathfrak{S}_n$-invariant monomial ideals}, J.
+  Combin. Theory Ser. A \textbf{177} (2021), Paper No.~105307,
+  doi:10.1016/j.jcta.2020.105307.
+
+\bibitem{SamSnowden26}
+S.~V. Sam and A.~Snowden, \emph{A note on projective dimension over twisted
+  commutative algebras}, J. Commut. Algebra \textbf{18} (2026), no.~1,
+  121--127, doi:10.1216/jca.2026.18.121; preprint arXiv:2207.05860.
+
+\end{thebibliography}
+
+\end{document}

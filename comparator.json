@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv180906877.isSymInvariant_counterexampleChain",
+    "Arxiv180906877.isIncInvariant_counterexampleChain",
+    "Arxiv180906877.stabilizesInc_counterexampleChain",
+    "Arxiv180906877.stabilizesSym_counterexampleChain",
+    "Arxiv180906877.proper_counterexampleChain",
+    "Arxiv180906877.projectiveDimension_counterexampleChain",
+    "Arxiv180906877.not_eventuallyLinear_counterexampleChain",
+    "Arxiv180906877.not_arxiv_1809_06877"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
